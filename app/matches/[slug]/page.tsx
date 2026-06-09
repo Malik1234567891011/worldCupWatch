@@ -9,8 +9,13 @@ export function generateStaticParams() {
   return matches.map((match) => ({ slug: match.slug }));
 }
 
-export function generateMetadata({ params }: { params: { slug: string } }): Metadata {
-  const match = getMatch(params.slug);
+type MatchPageProps = {
+  params: Promise<{ slug: string }>;
+};
+
+export async function generateMetadata({ params }: MatchPageProps): Promise<Metadata> {
+  const { slug } = await params;
+  const match = getMatch(slug);
 
   if (!match) {
     return {};
@@ -22,8 +27,9 @@ export function generateMetadata({ params }: { params: { slug: string } }): Meta
   };
 }
 
-export default function MatchPage({ params }: { params: { slug: string } }) {
-  const match = getMatch(params.slug);
+export default async function MatchPage({ params }: MatchPageProps) {
+  const { slug } = await params;
+  const match = getMatch(slug);
 
   if (!match) {
     notFound();

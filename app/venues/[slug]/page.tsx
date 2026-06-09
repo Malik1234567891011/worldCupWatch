@@ -7,8 +7,13 @@ export function generateStaticParams() {
   return venues.map((venue) => ({ slug: venue.slug }));
 }
 
-export function generateMetadata({ params }: { params: { slug: string } }): Metadata {
-  const venue = getVenue(params.slug);
+type VenuePageProps = {
+  params: Promise<{ slug: string }>;
+};
+
+export async function generateMetadata({ params }: VenuePageProps): Promise<Metadata> {
+  const { slug } = await params;
+  const venue = getVenue(slug);
 
   if (!venue) {
     return {};
@@ -20,8 +25,9 @@ export function generateMetadata({ params }: { params: { slug: string } }): Meta
   };
 }
 
-export default function VenuePage({ params }: { params: { slug: string } }) {
-  const venue = getVenue(params.slug);
+export default async function VenuePage({ params }: VenuePageProps) {
+  const { slug } = await params;
+  const venue = getVenue(slug);
 
   if (!venue) {
     notFound();
